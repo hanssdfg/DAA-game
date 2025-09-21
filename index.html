@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Elite Spy Code Breaker — Classified Operations</title>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono:wght@400;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root{
+            --neon:#00ff88;
+            --electric:#00d4ff;
+            --gold:#ffd700;
+            --danger:#ff2850;
+            --warning:#ff8c00;
+            --dark:#0a0a0b;
+            --glass: rgba(0,20,40,0.6);
+            --glow: 0 0 20px;
+        }
+        * { box-sizing:border-box; }
+        body { margin:0; font-family:"Share Tech Mono", monospace; background:#000; color:var(--neon); overflow:hidden; height:100vh; position:relative; }
+        .bg-container { position:fixed; inset:0; z-index:0; }
+        .bg-layer { position:absolute; inset:0; background-size:cover; background-position:center; filter:brightness(0.3) saturate(1.1) hue-rotate(15deg); transition:all 1200ms cubic-bezier(0.4, 0, 0.2, 1); }
+        .particles { position:absolute; inset:0; background:radial-gradient(circle at 20% 30%, rgba(0,255,136,0.03) 0%, transparent 50%), radial-gradient(circle at 80% 70%, rgba(0,212,255,0.02) 0%, transparent 50%), radial-gradient(circle at 40% 80%, rgba(255,215,0,0.02) 0%, transparent 50%); animation:particleFloat 8s ease-in-out infinite alternate; }
+        @keyframes particleFloat { 0% { transform:translateY(0px) scale(1); } 100% { transform:translateY(-10px) scale(1.05); } }
+        .scan { position:absolute; inset:0; background:repeating-linear-gradient( 0deg, transparent 0px, rgba(0,255,136,0.01) 1px, transparent 2px, transparent 4px ); pointer-events:none; animation:scanMove 3s linear infinite; }
+        @keyframes scanMove { 0% { transform:translateY(0); } 100% { transform:translateY(4px); } }
+        .app { position:relative; z-index:1; width:100%; height:100vh; display:flex; align-items:center; justify-content:center; padding:15px; }
+        .main-card { width:min(1200px, 98%); height:min(800px, 98%); background:linear-gradient(135deg, rgba(0,20,40,0.85) 0%, rgba(0,10,25,0.9) 50%, rgba(5,0,20,0.88) 100%); border:2px solid rgba(0,255,136,0.15); border-radius:16px; backdrop-filter:blur(12px); box-shadow:var(--glow) rgba(0,255,136,0.2), 0 25px 50px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.1); position:relative; overflow:hidden; display:grid; grid-template-rows:auto 1fr; animation:cardGlow 4s ease-in-out infinite alternate; }
+        @keyframes cardGlow { 0% { box-shadow:var(--glow) rgba(0,255,136,0.15), 0 25px 50px rgba(0,0,0,0.8); } 100% { box-shadow:var(--glow) rgba(0,255,136,0.25), 0 30px 60px rgba(0,0,0,0.9); } }
+        .hud { display:grid; grid-template-columns:auto 1fr auto; align-items:center; padding:16px 24px; background:linear-gradient(90deg, rgba(0,255,136,0.08) 0%, rgba(0,212,255,0.05) 50%, rgba(255,215,0,0.08) 100%); border-bottom:2px solid rgba(0,255,136,0.12); position:relative; }
+        .hud::after { content:''; position:absolute; bottom:0; left:0; right:0; height:1px; background:linear-gradient(90deg, transparent, var(--neon), transparent); animation:hudPulse 2s ease-in-out infinite; }
+        @keyframes hudPulse { 0%, 100% { opacity:0.3; } 50% { opacity:1; } }
+        .title { font-family:'Orbitron', monospace; font-size:22px; font-weight:900; background:linear-gradient(45deg, var(--neon), var(--electric), var(--gold)); background-clip:text; -webkit-background-clip:text; color:transparent; text-shadow:0 0 10px rgba(0,255,136,0.5); letter-spacing:2px; }
+        .hud-center { text-align:center; font-family:'Orbitron', monospace; color:var(--electric); font-weight:bold; }
+        .hud-stats { display:flex; gap:12px; align-items:center; }
+        .stat { background:var(--glass); padding:8px 14px; border-radius:12px; border:1px solid rgba(0,255,136,0.2); color:var(--neon); font-weight:bold; min-width:80px; text-align:center; position:relative; overflow:hidden; }
+        .stat::before { content:''; position:absolute; top:0; left:-100%; width:100%; height:100%; background:linear-gradient(90deg, transparent, rgba(0,255,136,0.1), transparent); transition:left 0.8s; }
+        .stat:hover::before { left:100%; }
+        .timer { background:linear-gradient(45deg, rgba(255,40,80,0.2), rgba(255,140,0,0.2)); border:2px solid var(--danger); color:white; font-size:18px; font-weight:bold; padding:10px 16px; border-radius:12px; animation:timerPulse 1s ease-in-out infinite; }
+        @keyframes timerPulse { 0%, 100% { transform:scale(1); } 50% { transform:scale(1.05); } }
+        .body { display:grid; grid-template-columns:2fr 1fr; gap:20px; padding:24px; height:100%; }
+        .mission-panel { background:linear-gradient(135deg, rgba(0,30,60,0.4), rgba(0,15,35,0.6)); border:2px solid rgba(0,212,255,0.15); border-radius:16px; padding:24px; position:relative; display:flex; flex-direction:column; gap:16px; backdrop-filter:blur(8px); }
+        .mission-panel::before { content:''; position:absolute; inset:2px; border-radius:14px; background:linear-gradient(135deg, rgba(0,212,255,0.05), transparent, rgba(0,255,136,0.05)); pointer-events:none; }
+        .mission-header { font-family:'Orbitron', monospace; font-size:20px; color:var(--electric); font-weight:bold; text-align:center; text-shadow:0 0 15px rgba(0,212,255,0.8); animation:headerGlow 3s ease-in-out infinite alternate; }
+        @keyframes headerGlow { 0% { text-shadow:0 0 15px rgba(0,212,255,0.6); } 100% { text-shadow:0 0 25px rgba(0,212,255,1); } }
+        .message-display { flex:1; background:rgba(0,0,0,0.7); border:2px solid rgba(0,255,136,0.1); border-radius:12px; padding:20px; position:relative; min-height:200px; backdrop-filter:blur(4px); }
+        .message-display::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg, transparent, var(--electric), transparent); animation:messageScan 2s linear infinite; }
+        @keyframes messageScan { 0% { transform:translateX(-100%); } 100% { transform:translateX(100%); } }
+        .message-text { font-size:22px; line-height:1.5; color:#e8ffe8; margin-bottom:16px; text-shadow:0 0 8px rgba(0,255,136,0.3); }
+        .hint-box { background:linear-gradient(45deg, rgba(255,215,0,0.1), rgba(255,140,0,0.1)); border:1px solid rgba(255,215,0,0.3); border-radius:8px; padding:12px; color:var(--gold); font-size:16px; margin-top:10px; transform:translateY(10px); opacity:0; transition:all 0.5s ease; }
+        .hint-box.show { transform:translateY(0); opacity:1; }
+        .controls { display:grid; grid-template-columns:1fr auto auto auto; gap:12px; align-items:center; }
+        .input { padding:14px 18px; background:rgba(0,0,0,0.8); border:2px solid rgba(0,255,136,0.2); border-radius:12px; color:var(--neon); font-size:18px; font-weight:bold; outline:none; transition:all 0.3s ease; text-transform:uppercase; }
+        .input:focus { border-color:var(--electric); box-shadow:var(--glow) rgba(0,212,255,0.4); transform:scale(1.02); }
+        .btn { padding:12px 16px; background:linear-gradient(45deg, rgba(0,255,136,0.2), rgba(0,212,255,0.1)); border:2px solid rgba(0,255,136,0.3); border-radius:12px; color:var(--neon); font-weight:bold; cursor:pointer; transition:all 0.3s ease; position:relative; overflow:hidden; font-size:14px; text-transform:uppercase; }
+        .btn::before { content:''; position:absolute; top:50%; left:50%; width:0; height:0; background:radial-gradient(circle, rgba(0,255,136,0.4), transparent 70%); transition:all 0.4s ease; transform:translate(-50%, -50%); }
+        .btn:hover::before { width:300px; height:300px; }
+        .btn:hover { transform:translateY(-2px); box-shadow:var(--glow) rgba(0,255,136,0.6); }
+        .btn:active { transform:translateY(0); }
+        .btn-danger { background:linear-gradient(45deg, rgba(255,40,80,0.2), rgba(255,140,0,0.1)); border-color:rgba(255,40,80,0.4); color:var(--danger); }
+        .btn-hint { background:linear-gradient(45deg, rgba(255,215,0,0.2), rgba(255,140,0,0.1)); border-color:rgba(255,215,0,0.4); color:var(--gold); }
+        .feedback { height:40px; display:flex; align-items:center; justify-content:center; font-size:18px; font-weight:bold; text-align:center; border-radius:8px; transition:all 0.5s ease; transform:scale(0.8); opacity:0; }
+        .feedback.show { transform:scale(1); opacity:1; }
+        .feedback.success { background:linear-gradient(45deg, rgba(0,255,136,0.2), rgba(0,212,255,0.1)); color:var(--neon); text-shadow:var(--glow) rgba(0,255,136,0.8); }
+        .feedback.error { background:linear-gradient(45deg, rgba(255,40,80,0.2), rgba(255,140,0,0.1)); color:var(--danger); text-shadow:var(--glow) rgba(255,40,80,0.8); }
+        .side-panel { display:flex; flex-direction:column; gap:16px; }
+        .info-card { background:linear-gradient(135deg, rgba(0,20,40,0.6), rgba(10,0,30,0.7)); border:1px solid rgba(255,255,255,0.1); border-radius:12px; padding:16px; backdrop-filter:blur(6px); position:relative; }
+        .info-card::before { content:''; position:absolute; inset:1px; border-radius:11px; background:linear-gradient(135deg, rgba(0,255,136,0.05), transparent, rgba(0,212,255,0.05)); pointer-events:none; }
+        .card-title { color:var(--electric); font-weight:bold; font-size:16px; margin-bottom:8px; font-family:'Orbitron', monospace; }
+        .rank-display { font-size:20px; color:var(--gold); font-weight:bold; text-shadow:0 0 10px rgba(255,215,0,0.5); margin:8px 0; }
+        .flash-overlay { position:fixed; inset:0; background:rgba(255,40,80,0.3); pointer-events:none; opacity:0; z-index:1000; transition:opacity 0.2s ease; }
+        .flash-overlay.active { opacity:1; }
+        .success-glow { box-shadow:var(--glow) rgba(0,255,136,0.8) !important; animation:successPulse 0.6s ease; }
+        @keyframes successPulse { 0%, 100% { transform:scale(1); } 50% { transform:scale(1.02); } }
+        .popup-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.85); display:flex; align-items:center; justify-content:center; z-index:2000; backdrop-filter:blur(8px); }
+        .popup { background:linear-gradient(135deg, rgba(0,30,60,0.95), rgba(5,0,25,0.98)); border:2px solid rgba(0,255,136,0.3); border-radius:16px; padding:32px; max-width:600px; text-align:center; box-shadow:var(--glow) rgba(0,255,136,0.4); animation:popupAppear 0.5s ease; }
+        @keyframes popupAppear { 0% { transform:scale(0.8) rotateY(90deg); opacity:0; } 100% { transform:scale(1) rotateY(0deg); opacity:1; } }
+        .popup h2 { font-family:'Orbitron', monospace; color:var(--electric); font-size:28px; margin:0 0 16px 0; text-shadow:0 0 15px rgba(0,212,255,0.8); }
+        .popup-buttons { display:flex; gap:12px; justify-content:center; margin-top:20px; flex-wrap:wrap; }
+        .hidden { display:none !important; }
+        @media (max-width:900px) { .body { grid-template-columns:1fr; } .controls { grid-template-columns:1fr; } .controls .btn { margin:4px 0; } .hud { grid-template-columns:1fr; text-align:center; gap:12px; } .hud-stats { justify-content:center; flex-wrap:wrap; } }
+    </style>
+</head>
+<body>
+    <div class="bg-container">
+        <div class="bg-layer" id="bgLayer"></div>
+        <div class="particles"></div>
+        <div class="scan"></div>
+    </div>
+
+    <div class="app">
+        <div class="main-card">
+            <div class="hud">
+                <div class="title">🎯 ELITE SPY OPS</div>
+                <div class="hud-center" id="operationName">CLASSIFIED OPERATION</div>
+                <div class="hud-stats">
+                    <div class="stat">LVL <span id="level">1</span></div>
+                    <div class="stat">PTS <span id="score">0</span></div>
+                    <div class="stat">❤️ <span id="lives">3</span></div>
+                    <div class="timer" id="timer">01:40</div>
+                </div>
+            </div>
+
+            <div class="body">
+                <div class="mission-panel">
+                    <div class="mission-header" id="missionTitle">AWAITING ORDERS...</div>
+                    <div class="message-display" id="messageDisplay">
+                        <div class="message-text" id="messageText">Stand by for mission briefing...</div>
+                        <div class="hint-box" id="hintBox">
+                            <strong>INTEL:</strong> <span id="hintText"></span>
+                        </div>
+                    </div>
+
+                    <div class="controls">
+                        <input type="text" class="input" id="keywordInput" placeholder="IDENTIFY KEYWORD FROM TRANSMISSION..." maxlength="20">
+                        <button class="btn" id="submitBtn">DECRYPT</button>
+                        <button class="btn btn-hint" id="hintBtn">INTEL</button>
+                        <button class="btn btn-danger" id="skipBtn">ABORT</button>
+                    </div>
+
+                    <div class="feedback" id="feedback"></div>
+                </div>
+
+                <div class="side-panel">
+                    <div class="info-card">
+                        <div class="card-title">AGENT STATUS</div>
+                        <div class="rank-display" id="agentRank">RECRUIT</div>
+                        <div style="font-size:12px;color:#aaa;">Ranks: Recruit → Field Agent → Elite Operative → Master Spy</div>
+                    </div>
+
+                    <div class="info-card">
+                        <div class="card-title">MISSION PROGRESS</div>
+                        <div id="missionProgress">Mission 1 of 5</div>
+                        <div style="font-size:12px;color:#aaa;margin-top:4px;">Complete 5 missions to win.</div>
+                    </div>
+
+                    <div class="info-card">
+                        <div class="card-title">OPERATIONS</div>
+                        <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
+                            <button class="btn" id="startBtn">START MISSION</button>
+                            <button class="btn" id="instructBtn">BRIEFING</button>
+                            <button class="btn" id="scoresBtn">HALL OF FAME</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="flash-overlay" id="flashOverlay"></div>
+
+    <div class="popup-overlay hidden" id="popupOverlay">
+        <div class="popup" id="mainPopup">
+            <h2 id="popupTitle">CLASSIFIED OPERATIONS</h2>
+            <div id="popupContent">
+                <p>Agent, you've been selected for high-priority intelligence operations. Your mission: decode enemy transmissions before they execute their plans.</p>
+                <p>Each successful decode earns points and intelligence. Use your skills wisely - lives are limited.</p>
+            </div>
+            <div class="popup-buttons" id="popupButtons">
+                <button class="btn" id="startGameBtn">BEGIN OPERATIONS</button>
+                <button class="btn" id="showInstructBtn">VIEW BRIEFING</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const missionTemplates = {
+            locations: [
+                { keyword: 'BRIDGE', hints: ['Structure spanning water', 'Often found over a river', 'Connects two pieces of land'], message: 'Intel confirms the target extraction point is the old stone bridge over the river.' },
+                { keyword: 'WAREHOUSE', hints: ['Large storage building', 'Often found near docks', 'Used to store goods'], message: 'Our operative has located the weapons cache in an abandoned warehouse near the docks.' },
+                { keyword: 'EMBASSY', hints: ['Diplomatic building', 'A country\'s representative office', 'Often has flags outside'], message: 'A high-value intelligence source works at the foreign embassy downtown.' },
+                { keyword: 'AIRPORT', hints: ['Place where planes take off', 'Has runways and terminals', 'Travel hub'], message: 'The package delivery is scheduled at the international airport.' },
+                { keyword: 'SUBWAY', hints: ['Underground transport system', 'Runs on tracks below a city', 'Also called a metro'], message: 'The dead drop is located in the central subway station.' },
+                { keyword: 'HOSPITAL', hints: ['A place for sick people', 'Doctors and nurses work here', 'Has patient rooms'], message: 'The compromised agent is being held at the city general hospital.' },
+                { keyword: 'LIBRARY', hints: ['A place full of books', 'Requires silence', 'You can borrow items here'], message: 'The ancient text is hidden in the main public library.' },
+                { keyword: 'STADIUM', hints: ['Hosts sporting events', 'Has thousands of seats', 'An arena for games'], message: 'The exchange will happen during the championship game at the national stadium.' }
+            ],
+            times: [
+                { keyword: 'MIDNIGHT', hints: ['The witching hour', 'Opposite of noon', '12:00 AM'], message: 'The covert operation will commence at midnight sharp.' },
+                { keyword: 'DAWN', hints: ['First light of day', 'Before sunrise', 'End of the night'], message: 'Our elite strike team will move at dawn tomorrow morning.' },
+                { keyword: "SUNSET", hints: ["When the sun disappears", "End of the day", "Golden hour"], message: "The signal to proceed will be given at sunset." },
+                { keyword: "YESTERDAY", hints: ["The day before today", "A recent memory", "In the past"], message: "The intel from yesterday is already out of date." }
+            ],
+            codes: [
+                { keyword: 'CRIMSON', hints: ['Deep red color', 'Code for a secure file', 'A shade of red'], message: 'HQ confirms that Operation Crimson is a go for tomorrow.' },
+                { keyword: 'SHADOW', hints: ['Dark silhouette', 'An agent\'s codename', 'Follows you on a sunny day'], message: 'We have received intel that Agent Shadow has been compromised.' },
+                { keyword: "ECHO", hints: ["A repeated sound", "Bounces off walls", "Used for sonar"], message: "The clearance code for this mission is echo." },
+                { keyword: "DELTA", hints: ["A letter in the Greek alphabet", "Symbol for change in math", "A type of river mouth"], message: "Proceed to extraction point delta immediately." },
+                { keyword: "VIPER", hints: ["A venomous snake", "A type of sports car", "Fast and deadly"], message: "The assassination will be carried out by an agent known as viper." }
+            ],
+            objects: [
+                { keyword: 'KEY', hints: ['Unlocks a door', 'Has teeth but cannot bite', 'Made of metal'], message: 'The asset confirmed that the key is hidden under the potted plant.' },
+                { keyword: 'BOMB', hints: ['An explosive device', 'Has a timer', 'Must be defused'], message: 'We have a credible threat that a bomb has been planted in the building.' },
+                { keyword: 'MONEY', hints: ['Used for transactions', 'Comes in bills and coins', 'Can be exchanged for goods'], message: 'The ransom drop requires a large amount of unmarked money.' },
+                { keyword: 'CLOCK', hints: ['Tells the time', 'Has hands and a face', 'It is always running'], message: 'The deadline is when the grandfather clock strikes twelve.' },
+                { keyword: 'PASSPORT', hints: ['Required for international travel', 'Contains your photo and information', 'A form of identification'], message: 'The agent will be providing a fake passport for your escape.' }
+            ],
+            actions: [
+                { keyword: 'ESCAPE', hints: ['To get away from danger', 'To break free', 'A prison break is one type'], message: 'The primary objective is to help the informant escape.' },
+                { keyword: 'ATTACK', hints: ['To act against with force', 'The opposite of defend', 'An offensive move'], message: 'The squad will attack the compound under the cover of darkness.' },
+                { keyword: 'DEFUSE', hints: ['To make a device harmless', 'Done by a bomb squad', 'Involves cutting wires'], message: 'You have less than five minutes to defuse the device.' },
+                { keyword: 'CAPTURE', hints: ['To take into custody', 'To seize a person or thing', 'The opposite of release'], message: 'Your mission is to capture the enemy commander alive.' }
+            ],
+            concepts: [
+                { keyword: 'SECRET', hints: ['Something kept from knowledge', 'Not known by others', 'A piece of classified information'], message: 'The location of the meeting is a closely guarded secret.' },
+                { keyword: 'DANGER', hints: ['The possibility of suffering harm', 'A state of risk', 'Warning signs often indicate this'], message: 'Going into the facility without backup is a great danger.' },
+                { keyword: 'TRUTH', hints: ['In accordance with fact or reality', 'The opposite of falsehood', 'What everyone is seeking'], message: 'The captured spy refuses to tell us the truth.' },
+                { keyword: 'FEAR', hints: ['An unpleasant emotion caused by threat', 'The feeling of being afraid', 'Can be paralyzing'], message: 'We must ensure that fear does not compromise the mission.' }
+            ]
+        };
+        
+        const backgrounds = [ 'https://images.unsplash.com/photo-1518837695005-2083093ee35b?q=80&w=1600', 'https://images.unsplash.com/photo-1500856056008-859079534e9b?q=80&w=1600', 'https://images.unsplash.com/photo-1569982175971-d92b01cf8694?q=80&w=1600' ];
+        const elements = { level: document.getElementById('level'), score: document.getElementById('score'), lives: document.getElementById('lives'), timer: document.getElementById('timer'), missionTitle: document.getElementById('missionTitle'), messageText: document.getElementById('messageText'), hintBox: document.getElementById('hintBox'), hintText: document.getElementById('hintText'), keywordInput: document.getElementById('keywordInput'), submitBtn: document.getElementById('submitBtn'), hintBtn: document.getElementById('hintBtn'), skipBtn: document.getElementById('skipBtn'), feedback: document.getElementById('feedback'), agentRank: document.getElementById('agentRank'), missionProgress: document.getElementById('missionProgress'), bgLayer: document.getElementById('bgLayer'), flashOverlay: document.getElementById('flashOverlay'), popupOverlay: document.getElementById('popupOverlay'), mainPopup: document.getElementById('mainPopup'), operationName: document.getElementById('operationName'), startBtn: document.getElementById('startBtn'), instructBtn: document.getElementById('instructBtn'), scoresBtn: document.getElementById('scoresBtn'), startGameBtn: document.getElementById('startGameBtn'), showInstructBtn: document.getElementById('showInstructBtn'), popupTitle: document.getElementById('popupTitle'), popupContent: document.getElementById('popupContent'), popupButtons: document.getElementById('popupButtons') };
+        let gameState = { level: 1, score: 0, lives: 3, timeLeft: 100, isActive: false, hintLevel: 0, timerId: null, currentMission: null, missionsToWin: 5 };
+
+        function updateUI() {
+            elements.level.textContent = gameState.level;
+            elements.score.textContent = gameState.score;
+            elements.lives.textContent = gameState.lives;
+            elements.missionProgress.textContent = `Mission ${gameState.level} of ${gameState.missionsToWin}`;
+            elements.agentRank.textContent = getAgentRank();
+            elements.hintBtn.textContent = `INTEL ${gameState.hintLevel + 1}/3`;
+            elements.hintBtn.disabled = gameState.hintLevel >= 3;
+            if (gameState.hintLevel >= 3) elements.hintBtn.textContent = 'INTEL USED';
+        }
+
+        function getAgentRank() {
+            if (gameState.score < 100) return 'RECRUIT'; if (gameState.score < 500) return 'FIELD AGENT'; if (gameState.score < 1000) return 'ELITE OPERATIVE'; return 'MASTER SPY';
+        }
+
+        function showFeedback(message, type) {
+            elements.feedback.textContent = message;
+            elements.feedback.className = `feedback show ${type}`;
+            setTimeout(() => { elements.feedback.classList.remove('show'); }, 2000);
+        }
+
+        function flashScreen(type = 'error') {
+            elements.flashOverlay.style.background = type === 'error' ? 'rgba(255, 40, 80, 0.3)' : 'rgba(0, 255, 136, 0.3)';
+            elements.flashOverlay.classList.add('active');
+            setTimeout(() => { elements.flashOverlay.classList.remove('active'); }, 200);
+        }
+
+        function setTimer() {
+            if (gameState.timerId) clearInterval(gameState.timerId);
+            gameState.timeLeft = 100;
+            const updateTimerDisplay = () => {
+                const minutes = Math.floor(gameState.timeLeft / 60); const seconds = gameState.timeLeft % 60;
+                elements.timer.textContent = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+            };
+            updateTimerDisplay();
+            gameState.timerId = setInterval(() => {
+                gameState.timeLeft--; updateTimerDisplay();
+                if (gameState.timeLeft <= 10) { elements.timer.style.color = 'var(--danger)'; elements.timer.style.animation = 'timerPulse 1s infinite'; } 
+                else { elements.timer.style.color = 'white'; elements.timer.style.animation = 'none'; }
+                if (gameState.timeLeft <= 0) { endGame('Time Expired. Your mission has been compromised.', false); }
+            }, 1000);
+        }
+        
+        function startNewMission() {
+            if (!gameState.isActive) return;
+            gameState.hintLevel = 0;
+            elements.hintBox.classList.remove('show');
+            elements.keywordInput.value = '';
+            const mission = generateMission();
+            gameState.currentMission = mission;
+            elements.operationName.textContent = mission.title;
+            elements.missionTitle.textContent = 'ANALYZE THE INCOMING TRANSMISSION...';
+            setTimer();
+            elements.messageText.textContent = mission.message;
+            updateUI();
+        }
+
+        function buildBadCharTable(pattern) {
+            const table = {};
+            for (let i = 0; i < pattern.length; i++) { table[pattern[i]] = i; }
+            return table;
+        }
+
+        function boyerMooreSearch(text, pattern) {
+            const n = text.length; const m = pattern.length;
+            if (m === 0) return 0; if (m > n) return -1;
+            const badCharTable = buildBadCharTable(pattern);
+            let shift = 0;
+            while (shift <= (n - m)) {
+                let j = m - 1;
+                while (j >= 0 && pattern[j] === text[shift + j]) { j--; }
+                if (j < 0) { return shift; } 
+                else {
+                    const badChar = text[shift + j]; const lastOccurrence = badCharTable[badChar];
+                    const shiftAmount = j - (lastOccurrence !== undefined ? lastOccurrence : -1);
+                    shift += Math.max(1, shiftAmount);
+                }
+            }
+            return -1;
+        }
+
+        
+        function checkGuess() {
+            const guess = elements.keywordInput.value.trim().toUpperCase();
+            if (!gameState.isActive || !guess) {
+                if(!guess) showFeedback('NO KEYWORD ENTERED.', 'error');
+                return;
+            };
+
+            const actualKeyword = gameState.currentMission.keyword.toUpperCase();
+            const fullMessage = gameState.currentMission.message.toUpperCase();
+
+            if (guess === actualKeyword) {
+                const matchIndex = boyerMooreSearch(fullMessage, guess);
+                if (matchIndex > -1) {
+                    let scorePenalty = Math.max(0, gameState.hintLevel - 1) * 25; // First hint is free
+                    const bonus = 100 - scorePenalty;
+                    gameState.score += bonus;
+                    showFeedback(`TARGET IDENTIFIED! +${bonus} PTS`, 'success');
+                    flashScreen('success');
+                    
+                    if (gameState.level === gameState.missionsToWin) {
+                        endGame('Congratulations, Agent! Mission Successful!', true);
+                    } else {
+                        gameState.level++;
+                        updateUI();
+                        setTimeout(startNewMission, 1500);
+                    }
+                } else {
+                    showFeedback('CRITICAL ERROR: KEYWORD MISMATCH IN SOURCE DATA.', 'error');
+                }
+            } else {
+                gameState.lives--;
+                showFeedback('INCORRECT KEYWORD. -1 LIFE', 'error');
+                flashScreen('error');
+                updateUI();
+                if (gameState.lives <= 0) {
+                    endGame('Mission Failed. You have no lives remaining.', false);
+                }
+            }
+            elements.keywordInput.value = '';
+        }
+
+        // --- CHANGE: Updated hint penalty logic ---
+        function showHint() {
+            if (!gameState.isActive || gameState.hintLevel >= 3) {
+                if (gameState.hintLevel >= 3) showFeedback('INTEL ALREADY FULLY ACQUIRED.', 'error');
+                return;
+            }
+            gameState.hintLevel++;
+
+            // Only apply penalty for 2nd and 3rd hints
+            if (gameState.hintLevel > 1) {
+                gameState.timeLeft = Math.max(0, gameState.timeLeft - 10);
+                showFeedback(`INTEL ACQUIRED. -10s PENALTY!`, 'warning');
+            } else {
+                showFeedback(`FIRST INTEL IS FREE.`, 'success');
+            }
+            
+            elements.hintText.textContent = gameState.currentMission.hints[gameState.hintLevel - 1];
+            elements.hintBox.classList.add('show');
+            updateUI();
+        }
+
+        // --- CHANGE: Updated skip mission to correctly end the game at 0 lives ---
+        function skipMission() {
+            if (!gameState.isActive) return;
+            gameState.lives--;
+            updateUI();
+            
+            if (gameState.lives <= 0) {
+                showFeedback(`MISSION ABORTED. FINAL LIFE LOST.`, 'error');
+                endGame('Mission Aborted. No lives remaining.', false);
+            } else {
+                showFeedback(`MISSION ABORTED. KEYWORD WAS "${gameState.currentMission.keyword}". -1 LIFE`, 'error');
+                setTimeout(startNewMission, 1500);
+            }
+        }
+
+        function startGame() {
+            gameState.lives = 3; gameState.score = 0; gameState.level = 1; gameState.isActive = true;
+            updateUI(); hidePopup(); startNewMission();
+            elements.bgLayer.style.backgroundImage = `url(${backgrounds[Math.floor(Math.random() * backgrounds.length)]})`;
+        }
+        
+        function endGame(message, isWin = false) {
+            gameState.isActive = false;
+            if (gameState.timerId) clearInterval(gameState.timerId);
+
+            const highScores = JSON.parse(localStorage.getItem('spyGameHighScores') || '[]');
+            highScores.push(gameState.score);
+            highScores.sort((a, b) => b - a);
+            const topScores = highScores.slice(0, 5);
+            localStorage.setItem('spyGameHighScores', JSON.stringify(topScores));
+            
+            let finalScoreMessage = `Final Score: ${gameState.score}`;
+            if (gameState.score > 0 && topScores.includes(gameState.score) && highScores.indexOf(gameState.score) === 0 && highScores.length > 1) {
+                 finalScoreMessage += ` <br>NEW HIGH SCORE! <strong>${gameState.score}</strong>`;
+            }
+            
+            showPopup(isWin ? 'Mission Successful' : 'Mission Failed', `${message}<br><br>${finalScoreMessage}`, [
+                { text: 'PLAY AGAIN', action: startGame },
+                { text: 'VIEW HALL OF FAME', action: showHallOfFame }
+            ]);
+        }
+        
+        function showPopup(title, content, buttons) {
+            elements.popupTitle.textContent = title;
+            elements.popupContent.innerHTML = content;
+            elements.popupButtons.innerHTML = '';
+            buttons.forEach(btnInfo => {
+                const button = document.createElement('button');
+                button.className = 'btn';
+                button.textContent = btnInfo.text;
+                button.onclick = btnInfo.action;
+                elements.popupButtons.appendChild(button);
+            });
+            elements.popupOverlay.classList.remove('hidden');
+        }
+
+        function hidePopup() { elements.popupOverlay.classList.add('hidden'); }
+
+        function showInstructions() {
+            showPopup('Briefing', `
+                <p>Your mission is to analyze enemy transmissions and **identify the secret keyword** hidden within the text.</p>
+                <p>Complete **${gameState.missionsToWin} missions** to win the game. The first piece of INTEL is free, but subsequent hints will cost you time and points.</p>
+                <p>You have **3 lives**. An incorrect guess or a mission abort will cost you a life. If the timer runs out, the mission is failed.</p>
+            `, [{ text: 'START OPERATIONS', action: startGame }, { text: 'RETURN TO MAIN MENU', action: () => showMainMenu() }]);
+        }
+
+        function showHallOfFame() {
+            const highScores = JSON.parse(localStorage.getItem('spyGameHighScores') || '[]');
+            let content = '';
+            if (highScores.length === 0) {
+                content = '<p>No scores recorded yet. Be the first!</p>';
+            } else {
+                content = `<table style="width: 80%; margin: 10px auto; border-collapse: collapse; text-align: center;"><thead><tr><th style="padding: 8px; border-bottom: 1px solid var(--electric);">Rank</th><th style="padding: 8px; border-bottom: 1px solid var(--electric);">Score</th></tr></thead><tbody>`;
+                highScores.forEach((score, index) => {
+                    content += `<tr><td style="padding: 6px;">#${index + 1}</td><td style="padding: 6px;">${score} PTS</td></tr>`;
+                });
+                content += '</tbody></table>';
+            }
+            showPopup('Hall of Fame', content, [
+                { text: 'RETURN TO MAIN MENU', action: () => showMainMenu() }
+            ]);
+        }
+
+        function showMainMenu() {
+            showPopup('Classified Operations', `
+                <p>Agent, you've been selected for high-priority intelligence operations. Your mission: decode enemy transmissions before they execute their plans.</p>
+            `, [{ text: 'BEGIN OPERATIONS', action: startGame }, { text: 'VIEW BRIEFING', action: showInstructions }]);
+        }
+
+        function generateMission() {
+            const categories = Object.keys(missionTemplates).filter(cat => missionTemplates[cat].length > 0);
+            const category = categories[Math.floor(Math.random() * categories.length)];
+            const missions = missionTemplates[category];
+            const mission = missions[Math.floor(Math.random() * missions.length)];
+            const operations = ['NIGHTFALL', 'BLACKOUT', 'GHOST PROTOCOL', 'DEEP FREEZE', 'RED STORM'];
+            const operationName = operations[Math.floor(Math.random() * operations.length)];
+            return { title: `OPERATION ${operationName}`, message: mission.message, keyword: mission.keyword, hints: mission.hints };
+        }
+
+        elements.submitBtn.addEventListener('click', checkGuess);
+        elements.keywordInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { checkGuess(); } });
+        elements.hintBtn.addEventListener('click', showHint);
+        elements.skipBtn.addEventListener('click', skipMission);
+        elements.startBtn.addEventListener('click', startGame);
+        elements.instructBtn.addEventListener('click', showInstructions);
+        elements.scoresBtn.addEventListener('click', showHallOfFame);
+        elements.startGameBtn.addEventListener('click', startGame);
+        elements.showInstructBtn.addEventListener('click', showInstructions);
+
+        document.addEventListener('DOMContentLoaded', () => { showMainMenu(); });
+    </script>
+</body>
+</html>
